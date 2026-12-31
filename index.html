@@ -182,14 +182,29 @@
                     <label for="litros">Litros</label>
                     <input type="number" id="litros" step="0.01" placeholder="Ex: 8.5">
                 </div>
-                <div class="form-group" id="grupo-hodo-abast" style="display: none;">
-                    <label for="hodo-abast">KM Painel Moto</label>
-                    <input type="number" id="hodo-abast" step="0.1" placeholder="Ex: 45380">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="descricao">Observação (Opcional)</label>
-                <input type="text" id="descricao" placeholder="Ex: Posto Shell, turno manhã">
+                        <div class="form-group" id="grupo-valor">
+            <label for="valor">Valor (R$)</label>
+            <input type="number" id="valor" step="0.01" placeholder="0.00" oninput="calcularPreviewLitro()">
+        </div>
+        <div class="form-group" id="grupo-km">
+            <label for="km">KM Rodado (Opc.)</label>
+            <input type="number" id="km" step="0.1" placeholder="Ex: 12.5">
+        </div>
+        <div class="form-group" id="grupo-litros" style="display: none;">
+            <label for="litros">Litros</label>
+            <input type="number" id="litros" step="0.01" placeholder="Ex: 8.5" oninput="calcularPreviewLitro()">
+        </div>
+        <div class="form-group" id="grupo-hodo-abast" style="display: none;">
+            <label for="hodo-abast">KM Painel Moto</label>
+            <input type="number" id="hodo-abast" step="0.1" placeholder="Ex: 45380">
+        </div>
+    </div>
+    <div id="preview-preco-litro" style="display: none; font-size: 13px; color: var(--orange); font-weight: bold; margin-bottom: 12px; text-align: right;">
+        ⛽ Preço por litro: R$ 0,000 / L
+    </div>
+    <div class="form-group">
+        <label for="descricao">Observação (Opcional)</label>
+        <input type="text" id="descricao" placeholder="Ex: Posto Shell, turno manhã">
             </div>
             <div id="botoes-novo">
                 <button type="button" class="btn-ganho" onclick="adicionarTransacao('ganho')">+ Registrar Ganho</button>
