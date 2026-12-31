@@ -84,12 +84,28 @@ function navegarPeriodo(direcao) {
     atualizarPainel();
 }
 
+function calcularPreviewLitro() {
+    const cat = document.getElementById('tipo-app').value;
+    const box = document.getElementById('preview-preco-litro');
+    if (cat !== 'Gasolina') { box.style.display = 'none'; return; }
+    const val = parseFloat(document.getElementById('valor').value) || 0;
+    const lit = parseFloat(document.getElementById('litros').value) || 0;
+    if (val > 0 && lit > 0) {
+        const precoLitro = (val / lit).toFixed(3).replace('.', ',');
+        box.innerText = `⛽ Valor por litro: R$ ${precoLitro} / L`;
+        box.style.display = 'block';
+    } else {
+        box.style.display = 'none';
+    }
+}
+
 function verificarCampoLitros() {
     const cat = document.getElementById('tipo-app').value;
     document.getElementById('grupo-valor').style.display = (cat === 'Hodômetro') ? 'none' : 'block';
     document.getElementById('grupo-km').style.display = (cat === 'Gasolina') ? 'none' : 'block';
     document.getElementById('grupo-litros').style.display = (cat === 'Gasolina') ? 'block' : 'none';
     document.getElementById('grupo-hodo-abast').style.display = (cat === 'Gasolina') ? 'block' : 'none';
+    calcularPreviewLitro();
 }
 
 function carregarTema() {
@@ -711,7 +727,8 @@ function renderizarLista(listaParaExibir) {
     }
     listaParaExibir.forEach(t => {
         const tagKm = t.km > 0 ? `<span class="badge-km">${t.km} km</span>` : '';
-        const tagLitros = t.litros > 0 ? `<span class="badge-litros">${t.litros} L</span>` : '';
+        const precoL = (t.app === 'Gasolina' && t.valor > 0 && t.litros > 0) ? ` (R$ ${(t.valor / t.litros).toFixed(3).replace('.', ',')}/L)` : '';
+        const tagLitros = t.litros > 0 ? `<span class="badge-litros">${t.litros} L${precoL}</span>` : '';
         const tagHodo = t.hodoAbast > 0 ? `<span class="badge-km">Painel: ${t.hodoAbast}</span>` : '';
         const tagFaixa = (t.faixa && t.faixa !== 'Geral') ? `<span class="badge-faixa">${t.faixa}</span>` : '';
         const valorHtml = t.tipo === 'km_turno'
