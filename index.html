@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Delivery - V10</title>
+    <link rel="stylesheet" href="estilo_V10.css">
+</head>
+<body>
+    <div class="topo-header">
+        <div class="titulo-box">
+            <h1 id="titulo-painel-usuario">Painel do Dudu 🚀</h1>
+            <button type="button" class="btn-edit-titulo" onclick="editarNomePainel()" title="Alterar nome do painel">✏️</button>
+        </div>
+        <button type="button" class="btn-tema" id="btn-alternar-tema" onclick="alternarTema()">☀️ Tema Claro</button>
+    </div>
+
+    <div class="abas-principais">
+        <button type="button" class="btn-aba-principal ativa" id="tab-btn-financeiro" onclick="trocarAbaPrincipal('financeiro')">💰 Financeiro</button>
+        <button type="button" class="btn-aba-principal" id="tab-btn-moto" onclick="trocarAbaPrincipal('moto')">🏍️ Minha Moto</button>
+    </div>
+
+    <div id="secao-financeiro">
+        <div class="filtros-periodo">
+            <button type="button" class="btn-filtro ativo" onclick="mudarPeriodo('dia', this)">Dia</button>
+            <button type="button" class="btn-filtro" onclick="mudarPeriodo('semana', this)">Semana</button>
+            <button type="button" class="btn-filtro" onclick="mudarPeriodo('mes', this)">Mês</button>
+            <button type="button" class="btn-filtro" onclick="mudarPeriodo('turno', this)">Turno</button>
+            <button type="button" class="btn-filtro" onclick="mudarPeriodo('tudo', this)">Tudo</button>
+        </div>
+        <div class="nav-periodo" id="barra-navegacao" style="display: flex;">
+            <button type="button" class="btn-nav" onclick="navegarPeriodo(-1)">◀ Anterior</button>
+            <span id="texto-intervalo">Hoje</span>
+            <button type="button" class="btn-nav" onclick="navegarPeriodo(1)">Próximo ▶</button>
+        </div>
+
+        <div class="card card-saldo">
+            <div style="font-size: 14px; color: var(--text-muted);" id="titulo-resumo">Lucro Líquido (Dia)</div>
+            <div class="lucro" id="total-lucro">R$ 0,00</div>
+            <div class="detalhes-saldo">
+                <div>Ganhos<br><span class="ganho-txt" id="total-ganhos">R$ 0,00</span></div>
+                <div>Gastos<br><span class="gasto-txt" id="total-gastos">R$ 0,00</span></div>
+                <div>Média/KM<br><span class="km-txt" id="media-km">R$ 0,00</span></div>
+            </div>
+            <div class="resumo-rodape">
+                <span>Distância: <strong id="km-periodo" style="color: var(--text-main);">0</strong> km</span>
+                <span>Consumo Tanque: <strong id="km-por-litro" class="consumo-txt">0,0 km/L</strong></span>
+            </div>
+        </div>
+
+        <div class="card" style="padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+            <div>
+                <span style="color: var(--text-muted); display: block; font-size: 11px;">Custo Moto (Comb. + Manut.)</span>
+                <strong id="custo-por-km" style="color: var(--orange); font-size: 15px;">R$ 0,00 / km</strong>
+            </div>
+            <div style="text-align: right;">
+                <span style="color: var(--text-muted); display: block; font-size: 11px;">Gastos vs. Ganhos</span>
+                <strong id="pct-gastos-ganhos" style="color: var(--primary); font-size: 15px;">0,0%</strong>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="meta-header" style="margin-bottom: 4px;">
+                <strong>📋 Detalhamento por Tipo (Toque para filtrar)</strong>
+                <button type="button" class="btn-editar-meta" id="btn-toggle-rel" onclick="alternarRelatorio()">Gráficos</button>
+            </div>
+            <div id="grade-resumo-tipos" class="grade-detalhes"></div>
+            <div id="corpo-relatorio" style="display: none; margin-top: 14px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                <div id="conteudo-relatorio"></div>
+            </div>
+        </div>
+
+        <div class="card turno-box">
+            <div class="turno-status" id="status-turno">🏍️ Turno fechado. Informe a data e o KM inicial:</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="data-turno" id="label-data-turno">Data Início</label>
+                    <input type="date" id="data-turno">
+                </div>
+                <div class="form-group">
+                    <label for="input-hodometro" id="label-hodometro">KM Inicial</label>
+                    <input type="number" id="input-hodometro" step="0.1" placeholder="Ex: 45120">
+                </div>
+            </div>
+            <button type="button" id="btn-acao-turno" class="btn-turno-iniciar" onclick="gerenciarTurno()">Iniciar Turno</button>
+        </div>
+
+        <div class="card">
+            <div class="meta-header">
+                <span><strong>Meta de Hoje:</strong> <span id="texto-meta">R$ 0,00 / R$ 150,00</span></span>
+                <button type="button" class="btn-editar-meta" onclick="definirMeta()">Alterar Meta</button>
+            </div>
+            <div class="barra-fundo"><div class="barra-progresso" id="barra-meta"></div></div>
+        </div>
+
+        <button type="button" class="btn-rapido" id="btn-abrir-rapido" onclick="alternarFechamentoRapido()">⚡ Fechamento Rápido (Vários Apps de uma vez)</button>
+
+        <div class="card" id="card-fechamento-rapido" style="display: none; border: 1px solid var(--orange);">
+            <h2 style="font-size: 16px; color: var(--orange);">⚡ Lançamento Rápido do Dia</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="rapido-data">Data</label>
+                    <input type="date" id="rapido-data">
+                </div>
+                <div class="form-group">
+                    <label for="rapido-faixa">Período</label>
+                    <select id="rapido-faixa">
+                        <option value="Manhã">☀️ Manhã (até 14h)</option>
+                        <option value="Madrugada">🌙 Madrugada (pós-CLT)</option>
+                        <option value="Dia Todo">🔄 Dia Todo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="rapido-ifood">iFood (R$)</label>
+                    <input type="number" id="rapido-ifood" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="rapido-uber">Uber (R$)</label>
+                    <input type="number" id="rapido-uber" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="rapido-99">99 App (R$)</label>
+                    <input type="number" id="rapido-99" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="rapido-gasto">Outros Gastos (R$)</label>
+                    <input type="number" id="rapido-gasto" step="0.01" placeholder="Alim/Outros">
+                </div>
+            </div>
+            <button type="button" class="btn-ganho" onclick="salvarFechamentoRapido()">💾 Salvar Tudo Agora</button>
+        </div>
+
+        <div class="card" id="card-formulario">
+            <div class="aviso-edicao" id="banner-edicao" style="display: none;">✏️ Editando lançamento anterior</div>
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <label for="data-lancamento" style="margin: 0;">Data do Lançamento</label>
+                    <div>
+                        <button type="button" class="btn-atalho-data" onclick="definirAtalhoData(-1)">Ontem</button>
+                        <button type="button" class="btn-atalho-data" onclick="definirAtalhoData(0)">Hoje</button>
+                    </div>
+                </div>
+                <input type="date" id="data-lancamento">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tipo-app">App / Categoria</label>
+                    <select id="tipo-app" onchange="verificarCampoLitros()">
+                        <option value="iFood">iFood</option>
+                        <option value="Uber">Uber</option>
+                        <option value="99">99 App</option>
+                        <option value="Gasolina">Gasolina</option>
+                        <option value="Manutenção">Manutenção da Moto</option>
+                        <option value="Alimentação">Alimentação</option>
+                        <option value="Outros">Outros</option>
+                        <option value="Hodômetro">Hodômetro (Rota)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="faixa-horaria">Período do Dia</label>
+                    <select id="faixa-horaria">
+                        <option value="Manhã">☀️ Manhã (até 14h)</option>
+                        <option value="Madrugada">🌙 Madrugada (pós-CLT)</option>
+                        <option value="Geral">🔄 Geral</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" id="grupo-valor">
+                    <label for="valor">Valor (R$)</label>
+                    <input type="number" id="valor" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group" id="grupo-km">
+                    <label for="km">KM Rodado (Opc.)</label>
+                    <input type="number" id="km" step="0.1" placeholder="Ex: 12.5">
+                </div>
+                <div class="form-group" id="grupo-litros" style="display: none;">
+                    <label for="litros">Litros</label>
+                    <input type="number" id="litros" step="0.01" placeholder="Ex: 8.5">
+                </div>
+                <div class="form-group" id="grupo-hodo-abast" style="display: none;">
+                    <label for="hodo-abast">KM Painel Moto</label>
+                    <input type="number" id="hodo-abast" step="0.1" placeholder="Ex: 45380">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="descricao">Observação (Opcional)</label>
+                <input type="text" id="descricao" placeholder="Ex: Posto Shell, turno manhã">
+            </div>
+            <div id="botoes-novo">
+                <button type="button" class="btn-ganho" onclick="adicionarTransacao('ganho')">+ Registrar Ganho</button>
+                <button type="button" class="btn-gasto" onclick="adicionarTransacao('gasto')">- Registrar Gasto</button>
+            </div>
+            <div id="botoes-edicao" style="display: none;">
+                <button type="button" class="btn-salvar-edicao" onclick="salvarEdicao()">💾 Salvar Alteração</button>
+                <button type="button" class="btn-cancelar-edicao" onclick="cancelarEdicao()">Cancelar Edição</button>
+            </div>
+        </div>
+
+        <button type="button" class="btn-exportar" onclick="exportarCSV()">📊 Baixar Planilha (Excel / CSV)</button>
+
+        <div class="backup-row">
+            <button type="button" class="btn-backup-salvar" onclick="exportarBackup()">💾 Exportar Backup</button>
+            <button type="button" class="btn-backup-carregar" onclick="document.getElementById('input-importar').click()">📂 Importar Backup</button>
+            <input type="file" id="input-importar" accept=".json" style="display: none;" onchange="importarBackup(event)">
+        </div>
+
+        <div class="card">
+            <h2 id="titulo-historico">Histórico (Dia)</h2>
+            <div id="banner-filtro-tipo" class="banner-filtro-ativo" style="display: none;">
+                <span>Filtrando por: <strong id="nome-filtro-tipo">--</strong></span>
+                <button type="button" class="btn-editar-meta" onclick="limparFiltroTipo()">Mostrar Todos</button>
+            </div>
+            <div id="historico"></div>
+        </div>
+    </div>
+
+    <div id="secao-moto" style="display: none;">
+        <div class="card">
+            <div class="meta-header">
+                <strong>🛢️ Controle de Troca de Óleo</strong>
+                <button type="button" class="btn-editar-meta" onclick="configurarOleo()">Configurar KM</button>
+            </div>
+            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;" id="info-oleo-detalhes">
+                Configure o KM da última troca e o intervalo para acompanhar.
+            </div>
+            <div class="barra-fundo" style="margin-bottom: 8px;">
+                <div class="barra-progresso" id="barra-oleo"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                <span>KM Atual Moto: <strong id="moto-km-atual" style="color: var(--text-main);">0</strong> km</span>
+                <span id="moto-oleo-restante" style="font-weight: bold; color: var(--primary);">--</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="font-size: 16px;">🔧 Registrar Manutenção / Peça</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="moto-data">Data</label>
+                    <input type="date" id="moto-data">
+                </div>
+                                <div class="form-group">
+                    <label for="moto-item">Peça / Serviço</label>
+                    <select id="moto-item" onchange="verificarCampoOleoMoto()">
+                        <option value="Troca de Óleo">🛢️ Troca de Óleo (Reinicia Alerta)</option>
+                        <option value="Relação / Corrente">⛓️ Relação / Corrente</option>
+                        <option value="Pneu Traseiro">🛞 Pneu Traseiro</option>
+                        <option value="Pneu Dianteiro">🛞 Pneu Dianteiro</option>
+                        <option value="Pastilha / Lona Freio">🛑 Pastilha / Lona de Freio</option>
+                        <option value="Vela / Filtro">🔌 Vela / Filtro de Ar</option>
+                        <option value="Revisão Geral">🛠️ Revisão / Outros</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="moto-km">KM no Painel</label>
+                    <input type="number" id="moto-km" step="0.1" placeholder="Ex: 45800">
+                </div>
+                <div class="form-group" id="grupo-moto-intervalo">
+                    <label for="moto-intervalo">Trocar a cada (KM)</label>
+                    <input type="number" id="moto-intervalo" step="100" placeholder="Ex: 3000">
+                </div>
+                <div class="form-group">
+                    <label for="moto-valor">Valor Pago (R$)</label>
+                    <input type="number" id="moto-valor" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+
+           <div class="form-group">
+               <label for="moto-valor">Valor Pago (R$)</label>
+               <input type="number" id="moto-valor" step="0.01" placeholder="0.00">
+           </div>
+       </div>
+            </div>
+                   <div class="aviso-edicao" id="banner-edicao-moto" style="display: none;">✏️ Editando manutenção da moto</div>
+       <div class="form-group">
+           <label for="moto-obs">Observação (Marca do óleo, oficina, etc.)</label>
+           <input type="text" id="moto-obs" placeholder="Ex: Mobil 10W30 + filtro">
+       </div>
+       <div id="botoes-novo-moto">
+           <button type="button" class="btn-ganho" onclick="registrarManutencaoMoto()">+ Salvar Manutenção (e Lançar Gasto)</button>
+       </div>
+       <div id="botoes-edicao-moto" style="display: none;">
+           <button type="button" class="btn-salvar-edicao" onclick="salvarEdicaoMoto()">💾 Salvar Alteração</button>
+           <button type="button" class="btn-cancelar-edicao" onclick="cancelarEdicaoMoto()">Cancelar Edição</button>
+       </div>
+   </div>
+
+
+        <div class="card">
+            <h2 style="font-size: 16px;">📜 Histórico de Oficina da Moto</h2>
+            <div id="historico-moto"></div>
+        </div>
+    </div>
+
+    <footer class="rodape-sistema">
+        <strong>Controle Delivery • Versão 10.0</strong><br>
+        Conta: moto.ortiz79@gmail.com • Atualizado em 22/12/2026
+    </footer>
+
+    <script src="app_V10.js"></script>
+</body>
+</html>
